@@ -1,21 +1,28 @@
 {% include browser-upgrade.html %}
 
-<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+<nav class="navbar navbar-expand-lg sticky-top"
+	style="background-color: var(--primary-color, #2c3e50); box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
 	<div class="container">
+
+		<!-- Logo / Brand -->
 		{% if site.logo != null %}
-		<a class="navbar-brand" href="{{ site.url }}/">
-			<img src="{{ site.url }}/images/{{ site.logo }}" alt="{{ site.title }} logo">
-			<span class="d-none d-md-inline-block">{{ site.title }}</span>
+		<a class="navbar-brand text-white d-flex align-items-center" href="{{ site.url }}/">
+			<img src="{{ site.url }}/images/{{ site.logo }}" alt="{{ site.title }}"
+				style="height: 40px; margin-right: 12px; border-radius: 4px; background: white; padding: 2px;">
+			<span class="d-none d-md-inline-block font-weight-bold" style="font-size: 1.25rem;">{{ site.title }}</span>
 		</a>
 		{% else %}
-		<a class="navbar-brand" href="{{ site.url }}/">{{ site.title }}</a>
+		<a class="navbar-brand text-white font-weight-bold" href="{{ site.url }}/">{{ site.title }}</a>
 		{% endif %}
 
-		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive"
-			aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-			<span class="navbar-toggler-icon"></span>
+		<!-- Mobile Toggle -->
+		<button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+			data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false"
+			aria-label="Toggle navigation">
+			<span class="navbar-toggler-icon" style="filter: invert(1);"></span>
 		</button>
 
+		<!-- Links -->
 		<div class="collapse navbar-collapse" id="navbarResponsive">
 			<ul class="navbar-nav ms-auto align-items-center">
 				{% for link in site.data.navigation %}
@@ -26,14 +33,18 @@
 				{% endif %}
 
 				<li class="nav-item">
-					<a class="nav-link" href="{{ domain }}{{ link.url }}" {% if link.url contains 'http'
-						%}target="_blank" {% endif %}>
+					<a class="nav-link text-white text-uppercase"
+						style="font-size: 0.9rem; letter-spacing: 0.5px; opacity: 0.9;"
+						href="{{ domain }}{{ link.url }}" {% if link.url contains 'http' %}target="_blank" {% endif %}>
 						{{ link.title }}
 					</a>
 				</li>
 				{% endfor %}
-				<li class="nav-item">
-					<a class="btn btn-cta" href="{{ site.url }}/contactus/">Request a Quote</a>
+
+				<!-- CTA Button -->
+				<li class="nav-item ms-lg-3 mt-3 mt-lg-0">
+					<a class="btn btn-cta text-white px-4 py-2 rounded-pill" href="{{ site.url }}/contactus/"
+						style="background-color: var(--secondary-color, #e74c3c);">Request a Quote</a>
 				</li>
 			</ul>
 		</div>
