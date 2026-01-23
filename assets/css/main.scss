@@ -1,32 +1,44 @@
----
----
-// Import Bootstrap (if you want to override variables, do it before this import)
+--- --- // Import Bootstrap (if you want to override variables, do it before this import)
 // Since we are using a CDN for bootstrap in head.html, we don't strictly need to import it here if we just want to add custom styles.
 // However, ensuring we have a clean slate is good.
 
 :root {
   --primary-color: #2c3e50;
-  --secondary-color: #e74c3c; /* Accent for CTA */
+  --secondary-color: #e74c3c;
+  /* Accent for CTA */
   --accent-color: #3498db;
   --light-bg: #f8f9fa;
   --dark-text: #333333;
+  --muted-text: #6c757d;
   --nav-height: 80px;
+  --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  --card-hover-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --border-radius: 8px;
 }
 
 body {
   font-family: 'Roboto', sans-serif;
   color: var(--dark-text);
   background-color: #fff;
-  padding-top: var(--nav-height); /* Prevent content overlap with fixed navbar */
+  padding-top: var(--nav-height);
+  /* Prevent content overlap with fixed navbar */
+  line-height: 1.7;
+  /* Improved readability */
+  font-size: 1.1rem;
+  /* Slightly larger text */
 }
 
 /* Navigation */
 .navbar {
   background-color: white !important;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   padding-top: 0;
   padding-bottom: 0;
   height: var(--nav-height);
+
+  .container {
+    max-width: 1200px;
+  }
 }
 
 .navbar-brand {
@@ -35,7 +47,7 @@ body {
   color: var(--primary-color) !important;
   display: flex;
   align-items: center;
-  
+
   img {
     height: 50px;
     width: auto;
@@ -50,7 +62,7 @@ body {
   margin-left: 15px;
   margin-right: 15px;
   transition: color 0.3s ease;
-  
+
   &:hover {
     color: var(--accent-color) !important;
   }
@@ -65,30 +77,98 @@ body {
   border-radius: 50px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   margin-left: 20px;
-  
+
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
     color: white !important;
+    text-decoration: none;
   }
 }
 
 /* Headings & Content */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   color: var(--primary-color);
   font-weight: 700;
+  margin-top: 1.5em;
+  /* Better spacing between sections */
+  margin-bottom: 0.75em;
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 2rem;
+}
+
+h3 {
+  font-size: 1.75rem;
+}
+
+.text-muted {
+  color: var(--muted-text) !important;
+}
+
+/* Cards & Product Grid */
+.card {
+  border: none;
+  border-radius: var(--border-radius);
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  height: 100%;
+  overflow: hidden;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--card-hover-shadow);
+  }
+
+  .card-body {
+    padding: 2rem;
+  }
+
+  .card-title {
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+  }
+
+  .card-text {
+    font-size: 1rem;
+    color: var(--muted-text);
+  }
+}
+
+/* Layout Helpers */
+.section-spacer {
+  padding: 3rem 0;
 }
 
 .entry-title {
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  text-align: center;
 }
 
 /* Footer (Basic cleanup) */
 footer {
   background-color: var(--primary-color) !important;
   color: white;
-  
+  margin-top: 4rem;
+  padding: 3rem 0;
+
   a {
     color: var(--accent-color);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
