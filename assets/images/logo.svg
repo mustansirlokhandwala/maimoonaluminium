@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Maimoon Aluminium Mart Logo">
+  <rect width="120" height="120" rx="14" fill="#121B28"/>
+  <!-- Left architectural louver wing (MAM Precision Navy / Silver highlight) -->
+  <g fill="#4A7BB7">
+    <polygon points="56,18 45,35 55,66 57,66"/>
+    <polygon points="42,39 33,53 50,69 52,67"/>
+    <polygon points="30,57 23,68 45,73 47,71"/>
+    <polygon points="21,72 16,80 41,78 43,75"/>
+  </g>
+  <!-- Right architectural louver wing (MAM Anodized Orange) -->
+  <g fill="#E05A1E">
+    <polygon points="64,18 75,35 65,66 63,66"/>
+    <polygon points="78,39 87,53 70,69 68,67"/>
+    <polygon points="90,57 97,68 75,73 73,71"/>
+    <polygon points="99,72 104,80 79,78 77,75"/>
+  </g>
+  <!-- Precision apex accent -->
+  <polygon points="60,12 63,18 57,18" fill="#F5F6F8"/>
+  <!-- MAM Wordmark -->
+  <text x="60" y="102" text-anchor="middle" fill="#F5F6F8" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="4">MAM</text>
+</svg>

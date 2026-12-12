@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="10" fill="#121B28"/>
+  <polygon points="30,10 10,44 26,42 30,36" fill="#4A7BB7"/>
+  <polygon points="34,10 54,44 38,42 34,36" fill="#E05A1E"/>
+  <text x="32" y="56" text-anchor="middle" fill="#F5F6F8" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">MAM</text>
+</svg>
