@@ -1,41 +1,26 @@
-/* Maimoon Aluminium Mart — Zero-dependency vanilla JS (CSP strict-safe) */
+/* Maimoon Aluminium Mart — Zero-dependency vanilla JS (CSP strict-safe, zero layout shift) */
 (function () {
   'use strict';
 
   var CONTACT_EMAIL = 'zuzermetal@yahoo.co.in';
 
-  /* 1. Progressive reveal animation */
-  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!prefersReduced && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('js-ready');
-    var revealItems = document.querySelectorAll('[data-reveal]');
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    revealItems.forEach(function (el) {
-      observer.observe(el);
-    });
-  }
-
-  /* 2. Accessible mobile navigation toggle */
+  /* 1. Single-overlay coordination (never nest mobile nav drawer and Lightbox) */
   var navToggle = document.querySelector('[data-nav-toggle]');
   var navMenu = document.querySelector('[data-nav-menu]');
-  if (navToggle && navMenu) {
-    var closeMenu = function () {
-      navMenu.classList.remove('is-open');
-      navToggle.setAttribute('aria-expanded', 'false');
-    };
+  var closeLightboxFn = null;
 
+  var closeMenu = function () {
+    if (!navMenu || !navToggle) return;
+    navMenu.classList.remove('is-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  };
+
+  if (navToggle && navMenu) {
     navToggle.addEventListener('click', function () {
       var expanded = navToggle.getAttribute('aria-expanded') === 'true';
+      if (!expanded && typeof closeLightboxFn === 'function') {
+        closeLightboxFn(false);
+      }
       navToggle.setAttribute('aria-expanded', String(!expanded));
       navMenu.classList.toggle('is-open', !expanded);
     });
@@ -58,13 +43,13 @@
     });
   }
 
-  /* 3. Dynamic footer copyright year */
+  /* 2. Dynamic footer copyright year */
   var yearEl = document.querySelector('[data-year]');
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  /* 4. Category filter (/products/ and /projects/) */
+  /* 3. Category filter (/products/ and /projects/) */
   var filterButtons = document.querySelectorAll('[data-filter-btn]');
   var filterCards = document.querySelectorAll('[data-category]');
   var filterGroups = document.querySelectorAll('[data-filter-group]');
@@ -88,7 +73,7 @@
     });
   }
 
-  /* 4b. Zero-dependency accessible Lightbox (/projects/, /, /fabrication/) */
+  /* 4. Zero-dependency accessible Lightbox (/projects/, /, /fabrication/) */
   var lightboxTriggers = document.querySelectorAll('[data-lightbox]');
   if (lightboxTriggers.length > 0) {
     var lbRoot = document.createElement('div');
@@ -174,20 +159,29 @@
     var renderSlide = function () {
       var item = activeItems[activeIndex];
       if (!item) return;
-      var src = item.getAttribute('data-lightbox') || '';
-      var title = item.getAttribute('data-title') || '';
-      var caption = item.getAttribute('data-caption') || '';
-      lbImg.src = src;
-      lbImg.alt = title;
-      lbTitle.textContent = title;
-      lbCaption.textContent = caption;
+      lbImg.src = item.getAttribute('data-lightbox') || '';
+      lbImg.alt = item.getAttribute('data-title') || '';
+      lbTitle.textContent = item.getAttribute('data-title') || '';
+      lbCaption.textContent = item.getAttribute('data-caption') || '';
       lbCounter.textContent = (activeIndex + 1) + ' / ' + activeItems.length;
       var multi = activeItems.length > 1;
       lbPrev.classList.toggle('is-hidden', !multi);
       lbNext.classList.toggle('is-hidden', !multi);
     };
 
+    var closeLightbox = function (restoreFocus) {
+      if (lbRoot.hidden) return;
+      lbRoot.hidden = true;
+      document.body.classList.remove('lightbox-open');
+      lbImg.removeAttribute('src');
+      if (restoreFocus !== false && lastFocused && lastFocused.focus) {
+        lastFocused.focus();
+      }
+    };
+    closeLightboxFn = closeLightbox;
+
     var openLightbox = function (trigger) {
+      closeMenu();
       activeItems = getVisibleTriggers();
       activeIndex = activeItems.indexOf(trigger);
       if (activeIndex < 0) activeIndex = 0;
@@ -196,15 +190,6 @@
       lbRoot.hidden = false;
       document.body.classList.add('lightbox-open');
       lbClose.focus();
-    };
-
-    var closeLightbox = function () {
-      lbRoot.hidden = true;
-      document.body.classList.remove('lightbox-open');
-      lbImg.removeAttribute('src');
-      if (lastFocused && lastFocused.focus) {
-        lastFocused.focus();
-      }
     };
 
     var stepSlide = function (delta) {
@@ -225,18 +210,20 @@
     lbNext.addEventListener('click', function () {
       stepSlide(1);
     });
-    lbClose.addEventListener('click', closeLightbox);
+    lbClose.addEventListener('click', function () {
+      closeLightbox(true);
+    });
 
     lbRoot.addEventListener('click', function (event) {
       if (event.target === lbRoot) {
-        closeLightbox();
+        closeLightbox(true);
       }
     });
 
     document.addEventListener('keydown', function (event) {
       if (lbRoot.hidden) return;
       if (event.key === 'Escape') {
-        closeLightbox();
+        closeLightbox(true);
       } else if (event.key === 'ArrowLeft') {
         stepSlide(-1);
       } else if (event.key === 'ArrowRight') {
@@ -245,7 +232,7 @@
     });
   }
 
-  /* 5. Interactive Quote Builder (/contactus/) — zero innerHTML, safe mailto + clipboard */
+  /* 5. Interactive Quote Builder (/contactus/) — textContent only, zero DOM injection */
   var quoteForm = document.getElementById('quote-form');
   if (quoteForm) {
     var nameInput = document.getElementById('quote-name');
@@ -271,21 +258,20 @@
       var email = cleanText(emailInput.value, 160) || '[Your Email]';
       var phone = cleanText(phoneInput.value, 40) || '[Your Phone]';
       var category = cleanText(categoryInput.value, 100) || 'General Aluminium Requirement';
-      var details = String(specsInput.value || '').trim().slice(0, 1500) || '[Project specifications / dimensions / quantity]';
+      var details = String(specsInput.value || '').trim().slice(0, 1500) || '[Sizes / quantities / site location]';
 
       var lines = [
         'Quote Inquiry — Maimoon Aluminium Mart',
-        '----------------------------------------',
         'Name: ' + name
       ];
       if (company) {
-        lines.push('Company / Firm: ' + company);
+        lines.push('Company: ' + company);
       }
       lines.push('Phone: ' + phone);
       lines.push('Email: ' + email);
-      lines.push('Requirement Category: ' + category);
+      lines.push('Category: ' + category);
       lines.push('');
-      lines.push('Specifications & Details:');
+      lines.push('Details:');
       lines.push(details);
       return lines.join('\n');
     };
@@ -315,7 +301,7 @@
       event.preventDefault();
       if (!quoteForm.checkValidity()) {
         quoteForm.reportValidity();
-        showStatus('Please fill in your name, phone number, email, and project details.', true);
+        showStatus('Please fill in your name, phone, email, and project details.', true);
         return;
       }
 
@@ -331,12 +317,7 @@
         '&body=' +
         encodeURIComponent(body);
 
-      showStatus(
-        'Opening your email app with a pre-filled inquiry to ' +
-          CONTACT_EMAIL +
-          '. If it does not open, use "Copy Inquiry Summary" below.',
-        false
-      );
+      showStatus('Opening email draft to ' + CONTACT_EMAIL + '. Or copy the summary instead.', false);
       window.location.href = mailtoUrl;
     });
 
@@ -347,13 +328,13 @@
           navigator.clipboard
             .writeText(text)
             .then(function () {
-              showStatus('Inquiry summary copied! Paste it into your email to ' + CONTACT_EMAIL + ' or message.', false);
+              showStatus('Copied inquiry summary for ' + CONTACT_EMAIL + '.', false);
             })
             .catch(function () {
-              showStatus('Could not copy automatically. Please select and copy the preview box above.', true);
+              showStatus('Could not copy automatically. Open the preview toggle below to copy.', true);
             });
         } else {
-          showStatus('Please select and copy the inquiry text from the preview box above.', false);
+          showStatus('Open the preview toggle below to select and copy.', false);
         }
       });
     }
